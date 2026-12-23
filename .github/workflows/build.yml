@@ -31,9 +31,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # The runner image ships the Android SDK; add the platform this project compiles against.
-      - name: Install Android SDK platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      # The runner image ships the Android SDK; add the platform and native toolchain this project compiles against.
+      - name: Install Android SDK platform 37 & NDK
+        run: |
+          chmod +x gradlew scripts/check-ui-tokens.sh
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -66,9 +68,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # The runner image ships the Android SDK; add the platform this project compiles against.
-      - name: Install Android SDK platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      # The runner image ships the Android SDK; add the platform and native toolchain this project compiles against.
+      - name: Install Android SDK platform 37 & NDK
+        run: |
+          chmod +x gradlew scripts/check-ui-tokens.sh
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -101,9 +105,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # The runner image ships the Android SDK; add the platform this project compiles against.
-      - name: Install Android SDK platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      # The runner image ships the Android SDK; add the platform and native toolchain this project compiles against.
+      - name: Install Android SDK platform 37 & NDK
+        run: |
+          chmod +x gradlew scripts/check-ui-tokens.sh
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
