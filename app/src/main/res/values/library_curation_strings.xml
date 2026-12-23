@@ -55,7 +55,7 @@
     <string name="library_hidden_show">Show again</string>
     <string name="library_hidden_show_all">Show all again</string>
     <string name="library_rescan_title">Device music</string>
-    <string name="library_rescan_footer">Melo picks up new and deleted files by itself. Rescan to read every file again now.</string>
+    <string name="library_rescan_footer">KASSET picks up new and deleted files by itself. Rescan to read every file again now.</string>
     <plurals name="library_selected_count">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>

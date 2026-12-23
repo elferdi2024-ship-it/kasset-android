@@ -22,7 +22,7 @@
     <string name="cast_disconnect">Desconectar</string>
     <string name="cast_nearby_devices">Dispositivos cercanos</string>
     <string name="cast_paused">En pausa</string>
-    <string name="cast_perm_body">Permite que Melo vea tus dispositivos cercanos y tu Wi‑Fi actual para mantener sincronizados Cast, el audio Bluetooth y tus altavoces.</string>
+    <string name="cast_perm_body">Permite que KASSET vea tus dispositivos cercanos y tu Wi‑Fi actual para mantener sincronizados Cast, el audio Bluetooth y tus altavoces.</string>
     <string name="cast_perm_footer">Solo usamos estos permisos para la interconexión de dispositivos: enviar contenido, controlar altavoces cercanos y mantener el audio sincronizado.</string>
     <string name="cast_perm_location_desc">Android requiere la ubicación para compartir la red Wi‑Fi (SSID) en la que estás y poder encontrar dispositivos Cast compatibles.</string>
     <string name="cast_perm_location_title">Ubicación para Wi‑Fi</string>
@@ -212,7 +212,7 @@
     <string name="lyrics_share_image">Imagen</string>
     <string name="lyrics_share_story">Story</string>
     <string name="lyrics_share_story_revert">Tarjeta</string>
-    <string name="lyrics_share_show_logo">Mostrar Melo</string>
+    <string name="lyrics_share_show_logo">Mostrar KASSET</string>
     <string name="lyrics_share_saving">Guardando…</string>
     <string name="lyrics_share_saved">¡Guardado!</string>
     <string name="lyrics_share_failed">No se pudo crear el elemento para compartir. Inténtalo de nuevo.</string>
@@ -300,7 +300,7 @@
     <string name="settings_album_art_palette_title">Paleta de portada</string>
     <string name="settings_album_art_palette_subtitle">Elige cómo los colores de la portada dan forma a la paleta del reproductor.</string>
     <string name="settings_app_language_title">Idioma</string>
-    <string name="settings_app_language_subtitle">Elige el idioma usado en todo Melo.</string>
+    <string name="settings_app_language_subtitle">Elige el idioma usado en todo KASSET.</string>
     <string name="settings_app_theme_title">Tema</string>
     <string name="settings_app_theme_subtitle">Usa el ajuste del sistema o elige modo claro u oscuro.</string>
     <string name="settings_app_theme_subtitle_vibrant">Usa el ajuste del sistema o elige modo claro u oscuro. Vibrante colorea la app según la canción que suena.</string>
@@ -320,7 +320,7 @@
     <string name="settings_compact_mode_subtitle">Muestra solo iconos y reduce la altura de la barra de navegación.</string>
     <string name="settings_compact_mode_title">Modo compacto</string>
     <string name="settings_default_tab_title">Pestaña inicial</string>
-    <string name="settings_default_tab_subtitle">Elige qué sección se abre al iniciar Melo.</string>
+    <string name="settings_default_tab_subtitle">Elige qué sección se abre al iniciar KASSET.</string>
     <string name="settings_ambient_background_title">Fondo de color</string>
     <string name="settings_ambient_background_subtitle">Color suave de la canción que suena detrás de cada página.</string>
     <string name="settings_disable_blur_all_over_subtitle">Desactiva el desenfoque detrás del reproductor, las letras y las páginas. Ahorra batería en teléfonos antiguos.</string>
@@ -333,7 +333,7 @@
     <string name="settings_immersive_lyrics_subtitle">Oculta automáticamente los controles y amplía el texto.</string>
     <string name="settings_immersive_lyrics_title">Letras inmersivas</string>
     <string name="settings_import_backup_title">Importar una copia de seguridad</string>
-    <string name="settings_keep_playing_subtitle">Seguir reproduciendo tras cerrar Melo desde apps recientes.</string>
+    <string name="settings_keep_playing_subtitle">Seguir reproduciendo tras cerrar KASSET desde apps recientes.</string>
     <string name="settings_keep_playing_title">Seguir reproduciendo al cerrar</string>
     <string name="settings_language_system">Predeterminado del sistema</string>
     <string name="settings_lyrics_screen_section">Pantalla de letras</string>
@@ -344,7 +344,7 @@
     <string name="settings_preview_hide">Ocultar vista previa</string>
     <string name="settings_preview_show">Mostrar vista previa</string>
     <string name="settings_preview_sample_title">Canción de ejemplo</string>
-    <string name="settings_preview_sample_artist">Melo</string>
+    <string name="settings_preview_sample_artist">KASSET</string>
     <string name="settings_preview_page_description">Una página de Biblioteca con estos ajustes</string>
     <string name="settings_preview_home_description">Inicio con estos ajustes de Speed Dial y de la barra de pestañas</string>
     <string name="settings_player_artwork_gradient_title">Degradado de portada del reproductor</string>
@@ -475,11 +475,11 @@
     <string name="settings_glass_tint_green">Verde</string>
     <string name="settings_glass_tint_darkness">Oscuridad del tinte</string>
     <string name="home_page_for_you">Para ti</string>
-    <string name="onboarding_consent_title">Ayuda a mejorar Melo</string>
+    <string name="onboarding_consent_title">Ayuda a mejorar KASSET</string>
     <string name="onboarding_consent_body">Comparte estadísticas anónimas de reproducción mediante Firebase Analytics: cuándo comienza la reproducción, cuánto dura, almacenamiento en búfer y errores. Nunca títulos, artistas, búsquedas ni datos de cuenta. Puedes cambiarlo en cualquier momento en Ajustes › Privacidad.</string>
     <string name="onboarding_consent_agree">Aceptar y continuar</string>
     <string name="onboarding_consent_decline">Ahora no</string>
-    <string name="onboarding_welcome_title">Bienvenido a Melo</string>
+    <string name="onboarding_welcome_title">Bienvenido a KASSET</string>
     <string name="onboarding_welcome_body">Elige un aspecto para empezar y luego haz un recorrido rápido para ver dónde está todo.</string>
     <string name="onboarding_theme_system">Sistema</string>
     <string name="onboarding_theme_light">Claro</string>
@@ -499,13 +499,13 @@
     <string name="onboarding_home_menu_title">Haz Inicio tuyo</string>
     <string name="onboarding_home_menu_body">Este botón guarda las opciones propias de Inicio: qué diales se muestran, cuántas filas tienen y qué los llena.</string>
     <string name="onboarding_history_title">Historial de escucha</string>
-    <string name="onboarding_history_body">Todo lo que has escuchado, lo más reciente primero. Cuando haya una nueva versión de Melo, una flecha de actualización ocupará este lugar.</string>
+    <string name="onboarding_history_body">Todo lo que has escuchado, lo más reciente primero. Cuando haya una nueva versión de KASSET, una flecha de actualización ocupará este lugar.</string>
     <string name="onboarding_profile_title">Cuentas y ajustes</string>
     <string name="onboarding_profile_body">Tu perfil es donde conectas Spotify y YouTube Music, y donde viven los Ajustes.</string>
     <string name="onboarding_library_title">Tu Biblioteca</string>
     <string name="onboarding_library_body">Tus playlists, álbumes, artistas, descargas y la música de este teléfono, todo en un mismo lugar.</string>
     <string name="onboarding_finish_title">Todo listo</string>
-    <string name="onboarding_finish_body">Hay mucho más para personalizar Melo en Ajustes. Puedes repetir este recorrido desde Ajustes › Acerca de.</string>
+    <string name="onboarding_finish_body">Hay mucho más para personalizar KASSET en Ajustes. Puedes repetir este recorrido desde Ajustes › Acerca de.</string>
     <string name="settings_group_look">Aspecto</string>
     <string name="settings_group_listening">Escucha</string>
     <string name="settings_group_app">Aplicación</string>
@@ -560,7 +560,7 @@
     <string name="car_repeat_all">Repetir todo</string>
     <string name="car_repeat_one">Repetir una</string>
     <string name="car_start_radio">Iniciar radio</string>
-    <string name="auto_empty_list">Aún no hay nada. Abre Melo en tu teléfono para cargarlo.</string>
+    <string name="auto_empty_list">Aún no hay nada. Abre KASSET en tu teléfono para cargarlo.</string>
     <string name="widget_square_label">Reproduciendo 2×2</string>
     <string name="widget_wide_label">Reproduciendo 4×2</string>
     <string name="widget_pill_label">Reproduciendo 4×1</string>
@@ -613,7 +613,7 @@
     <string name="settings_theme_vibrant">Vibrante</string>
     <string name="settings_quick_theme_title">Tema rápido</string>
     <string name="settings_quick_theme_subtitle">Elige el tema, el estilo, los mosaicos, la barra de pestañas y el reproductor con un toque</string>
-    <string name="settings_quick_theme_melo">Melo</string>
+    <string name="settings_quick_theme_melo">KASSET</string>
     <string name="settings_quick_theme_apple">Apple</string>
     <string name="settings_quick_theme_google">Google</string>
     <string name="settings_quick_theme_brutalism">Brutalista</string>

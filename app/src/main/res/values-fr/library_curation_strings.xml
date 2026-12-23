@@ -55,7 +55,7 @@
     <string name="library_hidden_show">Réafficher</string>
     <string name="library_hidden_show_all">Tout réafficher</string>
     <string name="library_rescan_title">Musique de l\'appareil</string>
-    <string name="library_rescan_footer">Melo détecte seul les fichiers ajoutés et supprimés. Réanalysez pour tout relire maintenant.</string>
+    <string name="library_rescan_footer">KASSET détecte seul les fichiers ajoutés et supprimés. Réanalysez pour tout relire maintenant.</string>
     <plurals name="library_selected_count">
         <item quantity="one">%d sélectionné</item>
         <item quantity="other">%d sélectionnés</item>

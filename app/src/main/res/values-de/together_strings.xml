@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Melo Together: rooms, invites and Tap to Listen. -->
 <resources>
-    <string name="together_title">Melo Together</string>
+    <string name="together_title">KASSET Together</string>
     <string name="together_intro">Hört synchron mit Freunden. Der Host wählt die Musik, und alle hören denselben Moment.</string>
     <string name="together_tile_subtitle">Synchron auf anderen Handys hören</string>
     <string name="together_start_title">Raum starten</string>
@@ -32,10 +32,10 @@
     <string name="together_is_discoverable">Auffindbar</string>
     <string name="together_is_private">Privat: nur mit dem Link</string>
     <string name="together_share_link">Link teilen</string>
-    <string name="together_share_text">Hör mit mir auf Melo: %1$s
+    <string name="together_share_text">Hör mit mir auf KASSET: %1$s
 %2$s</string>
     <string name="together_tap_to_share">Per Berührung teilen</string>
-    <string name="together_tap_hint">Halte die Rückseite eines anderen Handys an dieses. Der Raum öffnet sich in Melo oder die Einladungsseite im Browser.</string>
+    <string name="together_tap_hint">Halte die Rückseite eines anderen Handys an dieses. Der Raum öffnet sich in KASSET oder die Einladungsseite im Browser.</string>
     <string name="together_nfc_off">Schalte NFC in den Einstellungen ein, um per Berührung zu teilen.</string>
     <string name="together_nfc_no_hce">Dieses Handy kann nicht als NFC-Tag dienen. Teile stattdessen den Link.</string>
     <string name="together_done">Fertig</string>
@@ -48,7 +48,7 @@
     <string name="together_remove">Entfernen</string>
     <string name="together_up_next">Als Nächstes</string>
     <string name="together_queue_host_note">Das ist deine Warteschlange. Änderungen erreichen alle.</string>
-    <string name="together_queue_guest_note">Mit „Zur Warteschlange hinzufügen“ fügst du überall in Melo einen Song hier hinzu.</string>
+    <string name="together_queue_guest_note">Mit „Zur Warteschlange hinzufügen“ fügst du überall in KASSET einen Song hier hinzu.</string>
     <string name="together_queue_closed_note">In diesem Raum fügt nur der Host Songs hinzu.</string>
     <string name="together_queue_empty">Noch nichts in der Warteschlange.</string>
     <string name="together_move_up">Nach oben</string>
@@ -65,7 +65,7 @@
     <string name="together_room_ended">Der Host hat den Raum beendet.</string>
     <string name="together_removed">Der Host hat dich aus dem Raum entfernt.</string>
     <string name="together_room_gone">Dieser Raum ist nicht mehr offen.</string>
-    <string name="together_nfc_service">Melo Together-Raumlink</string>
+    <string name="together_nfc_service">KASSET Together-Raumlink</string>
     <string name="together_room_back">Nach dem Neustart des Servers wieder im Raum</string>
     <string name="together_activity_added">%1$s hat „%2$s“ hinzugefügt</string>
     <string name="together_activity_added_more">%1$s hat „%2$s“ und %3$d weitere hinzugefügt</string>
@@ -84,7 +84,7 @@
     <string name="together_added_by">Hinzugefügt von %1$s</string>
     <string name="together_show_qr">QR-Code anzeigen</string>
     <string name="together_hide_qr">QR-Code ausblenden</string>
-    <string name="together_qr_hint">Scanne ihn mit der Kamera eines Telefons, auf dem Melo ist.</string>
+    <string name="together_qr_hint">Scanne ihn mit der Kamera eines Telefons, auf dem KASSET ist.</string>
     <string name="together_listening_with">Hört mit %1$s</string>
     <string name="together_name_note">Damit die anderen wissen, wer beigetreten ist.</string>
     <string name="together_in_room">Im Raum</string>

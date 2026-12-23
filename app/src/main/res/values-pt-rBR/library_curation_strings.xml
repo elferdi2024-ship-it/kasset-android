@@ -55,7 +55,7 @@
     <string name="library_hidden_show">Mostrar de novo</string>
     <string name="library_hidden_show_all">Mostrar todas de novo</string>
     <string name="library_rescan_title">Músicas do aparelho</string>
-    <string name="library_rescan_footer">O Melo detecta sozinho arquivos novos e apagados. Reescaneie para ler tudo agora.</string>
+    <string name="library_rescan_footer">O KASSET detecta sozinho arquivos novos e apagados. Reescaneie para ler tudo agora.</string>
     <plurals name="library_selected_count">
         <item quantity="one">%d selecionada</item>
         <item quantity="other">%d selecionadas</item>

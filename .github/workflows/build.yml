@@ -118,27 +118,28 @@ jobs:
         run: ./gradlew :app:assemblePhoneDebug
 
       - name: Copy branded APK
-        run: cp app/build/outputs/apk/phone/debug/app-phone-debug.apk KASSET-native-v1.7.0.apk
+        run: cp app/build/outputs/apk/phone/debug/app-phone-debug.apk KASSET-native-v1.7.1.apk
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: kasset-native-apk
-          path: KASSET-native-v1.7.0.apk
+          path: KASSET-native-v1.7.1.apk
 
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.0
-          name: KASSET Native Android v1.7.0
+          tag_name: v1.7.1
+          name: KASSET Native Android v1.7.1
           body: |
-            Native Android build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 23`), forked from **Melo v1.6.0** under **GPL-3.0**.
+            Native Android build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 24`), forked from **Melo v1.6.0** under **GPL-3.0**.
 
+            - New official **KASSET** emblem (K + dual cassette reels + Neon Green Play), 5 adaptive color icon variants & Material You monochrome icon
+            - Custom animated splash screen (spinning cassette reels + diagonal metallic sheen) & pull-to-refresh emblem
+            - 100% KASSET branding across all Android UI strings (EN/ES/DE/FR/IT/PT), Discord Rich Presence, Lyrics share cards, backups & diagnostics
             - Native ExoPlayer / Media3 playback & full offline downloads (no 1 MB web CDN cap)
-            - InnerTubeX + NewPipe + BotGuard PoToken WebView
-            - 10-band ISO EQ, bit-perfect USB audio, synced lyrics, Together rooms, Podcasts & Audiobooks
             - Web / PWA: https://kasset.party
-          files: KASSET-native-v1.7.0.apk
+          files: KASSET-native-v1.7.1.apk
           prerelease: false
           make_latest: 'true'

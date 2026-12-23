@@ -449,7 +449,7 @@ internal fun shareFileIntent(context: Context, file: File, mime: String): Intent
 internal suspend fun saveToGallery(context: Context, file: File, label: String, video: Boolean): Boolean =
     withContext(Dispatchers.IO) {
         val slug = label.replace(Regex("[^\\p{L}\\p{N}]+"), "-").trim('-').lowercase(Locale.ROOT).take(60)
-        val name = "melo-lyrics-$slug-${System.currentTimeMillis() / 1000}.${if (video) "mp4" else "png"}"
+        val name = "kasset-lyrics-$slug-${System.currentTimeMillis() / 1000}.${if (video) "mp4" else "png"}"
         val mime = if (video) VIDEO_MIME else IMAGE_MIME
         val directory = if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
         runCatching {
@@ -462,7 +462,7 @@ internal suspend fun saveToGallery(context: Context, file: File, label: String, 
                 val values = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                     put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "$directory/Melo")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "$directory/KASSET")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 val uri: Uri = resolver.insert(collection, values) ?: error("no row")
@@ -484,7 +484,7 @@ internal suspend fun saveToGallery(context: Context, file: File, label: String, 
                 }
             } else {
                 @Suppress("DEPRECATION")
-                val dir = File(Environment.getExternalStoragePublicDirectory(directory), "Melo")
+                val dir = File(Environment.getExternalStoragePublicDirectory(directory), "KASSET")
                 dir.mkdirs()
                 file.copyTo(File(dir, name), overwrite = true)
             }

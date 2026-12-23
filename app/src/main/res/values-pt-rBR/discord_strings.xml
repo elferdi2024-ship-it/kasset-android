@@ -5,7 +5,7 @@
     <string name="discord_sign_in_title">Entrar no Discord</string>
     <string name="discord_enter_token_instead">Inserir um token</string>
     <string name="discord_enter_token_instead_subtitle">Use isto se a página de login não carregar</string>
-    <string name="discord_sign_in_footer">Entrar abre a página de login do Discord. Nada é digitado no Melo.</string>
+    <string name="discord_sign_in_footer">Entrar abre a página de login do Discord. Nada é digitado no KASSET.</string>
     <string name="discord_token_warning">O Discord não oferece uma API que permita que apps definam sua presença; por isso, este recurso entra com sua conta e usa o protocolo do Discord. Seu token fica criptografado neste dispositivo e é enviado apenas ao Discord. Ele dá acesso total à sua conta, e a automação de contas viola os termos do Discord. Use apenas se aceitar esse risco.</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_presence_footer">O cartão é atualizado quando a faixa, a posição ou o estado de reprodução mudam. Ele desaparece quando a reprodução para.</string>
@@ -34,7 +34,7 @@
     <string name="discord_tap_to_sign_in">Toque para entrar com o Discord</string>
     <string name="discord_got_it">Entendi</string>
     <string name="discord_token_rejected">O Discord rejeitou esse token.</string>
-    <string name="discord_sign_in_expired">O Discord não aceita mais este login, então seu perfil não mostra nada do Melo. Desconecte e entre novamente.</string>
+    <string name="discord_sign_in_expired">O Discord não aceita mais este login, então seu perfil não mostra nada do KASSET. Desconecte e entre novamente.</string>
     <string name="discord_status_dialog_message">O que sua conta exibe enquanto a presença está ativa.</string>
     <string name="discord_activity_dialog_message">O verbo exibido acima do cartão.</string>
     <string name="discord_activity_name_message">O que vem após o verbo no perfil. Deixe vazio para usar %1$s.</string>

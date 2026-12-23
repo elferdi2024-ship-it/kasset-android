@@ -55,7 +55,7 @@
     <string name="library_hidden_show">Mostra di nuovo</string>
     <string name="library_hidden_show_all">Mostra tutti di nuovo</string>
     <string name="library_rescan_title">Musica del dispositivo</string>
-    <string name="library_rescan_footer">Melo rileva da solo i file nuovi ed eliminati. Riscansiona per rileggere tutto ora.</string>
+    <string name="library_rescan_footer">KASSET rileva da solo i file nuovi ed eliminati. Riscansiona per rileggere tutto ora.</string>
     <plurals name="library_selected_count">
         <item quantity="one">%d selezionato</item>
         <item quantity="other">%d selezionati</item>
