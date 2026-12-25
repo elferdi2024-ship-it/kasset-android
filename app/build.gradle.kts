@@ -38,6 +38,14 @@ val releaseSigningFile = rootProject.file(".signing/melo-release.properties")
 val releaseSigning = Properties().apply {
     if (releaseSigningFile.isFile) releaseSigningFile.inputStream().use { load(it) }
 }
+val envKeystoreFile = System.getenv("KASSET_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let(::file)
+val envKeystorePassword = System.getenv("KASSET_KEYSTORE_PASSWORD").orEmpty()
+val envKeyAlias = System.getenv("KASSET_KEY_ALIAS").orEmpty()
+val envKeyPassword = System.getenv("KASSET_KEY_PASSWORD").orEmpty()
+val hasEnvReleaseSigning = envKeystoreFile?.isFile == true &&
+    envKeystorePassword.isNotBlank() &&
+    envKeyAlias.isNotBlank() &&
+    envKeyPassword.isNotBlank()
 
 android {
     namespace = "in.melo"
@@ -48,8 +56,8 @@ android {
         applicationId = providers.gradleProperty("meloTestApplicationId").getOrElse("party.kasset.app")
         minSdk = 26
         targetSdk = 36
-        versionCode = 24
-        versionName = "1.7.1"
+        versionCode = 25
+        versionName = "1.7.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A fork must never offer the upstream APK as an update.
         buildConfigField("String", "UPDATE_REPOSITORY", "\"$updateRepository\"")
@@ -110,14 +118,56 @@ android {
             isReturnDefaultValues = true
         }
     }
-    if (releaseSigningFile.isFile) {
+    if (hasEnvReleaseSigning) {
+        signingConfigs.create("kassetRelease") {
+            storeFile = envKeystoreFile
+            storePassword = envKeystorePassword
+            keyAlias = envKeyAlias
+            keyPassword = envKeyPassword
+        }
+        buildTypes.getByName("release") {
+            isDebuggable = false
+            isJniDebuggable = false
+            signingConfig = signingConfigs.getByName("kassetRelease")
+            if (!project.hasProperty("meloAbiSplits")) {
+                ndk {
+                    abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                }
+            }
+        }
+    } else if (releaseSigningFile.isFile) {
         signingConfigs.create("meloRelease") {
             storeFile = rootProject.file(releaseSigning.getProperty("storeFile"))
             storePassword = releaseSigning.getProperty("storePassword")
             keyAlias = releaseSigning.getProperty("keyAlias")
             keyPassword = releaseSigning.getProperty("keyPassword")
         }
-        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("meloRelease")
+        buildTypes.getByName("release") {
+            isDebuggable = false
+            isJniDebuggable = false
+            signingConfig = signingConfigs.getByName("meloRelease")
+            if (!project.hasProperty("meloAbiSplits")) {
+                ndk {
+                    abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                }
+            }
+        }
+    } else {
+        buildTypes.getByName("release") {
+            isDebuggable = false
+            isJniDebuggable = false
+            if (!project.hasProperty("meloAbiSplits")) {
+                ndk {
+                    abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+                }
+            }
+        }
+    }
+    packaging {
+        jniLibs {
+            // Uncompressed page-aligned .so libraries allow direct mmap loading on Android 6+.
+            useLegacyPackaging = false
+        }
     }
     // Release downloads: one APK per phone architecture next to the universal one the updater fetches.
     if (project.hasProperty("meloAbiSplits")) splits.abi {

@@ -24,6 +24,9 @@ internal data class GitHubRelease(
         val API = "https://api.github.com/repos/$REPOSITORY/releases"
         private const val TV_PREFIX = "Melo-TV-"
         private const val ISLAND_PREFIX = "Melo-Island-"
+        private const val KASSET_TV_PREFIX = "KASSET-TV-"
+        private const val KASSET_ISLAND_PREFIX = "KASSET-Island-"
+        private val ABI_SPLIT_SUFFIXES = listOf("-arm64-v8a.apk", "-armeabi-v7a.apk", "-x86_64.apk", "-x86.apk")
 
         fun parse(
             json: String,
@@ -35,7 +38,7 @@ internal data class GitHubRelease(
             val root = JSONObject(json)
             if (root.optBoolean("draft") || root.optBoolean("prerelease")) return null
             val tag = root.optString("tag_name")
-            if (Version.parse(tag) == null) return null
+            val version = Version.parse(tag) ?: return null
             val page = root.optString("html_url").takeIf { isRepositoryUrl(it, "/releases/tag/", repository) } ?: "https://github.com/$repository/releases/latest"
             val assets = root.optJSONArray("assets")
             val apks = (0 until (assets?.length() ?: 0)).mapNotNull { index ->
@@ -51,16 +54,33 @@ internal data class GitHubRelease(
             // Never guess between split builds, alternative signing keys or architectures.
             // The TV and island apps take only their own APK, since each has its own package
             // name; the phone app never takes either of theirs.
-            val prefix = when {
-                tv -> TV_PREFIX
-                island -> ISLAND_PREFIX
-                else -> "Melo-"
+            val apk = when {
+                tv -> apks.singleOrNull {
+                    it.name.equals("${TV_PREFIX}v$version.apk", ignoreCase = true) ||
+                        it.name.equals("${KASSET_TV_PREFIX}v$version.apk", ignoreCase = true)
+                }
+                island -> apks.singleOrNull {
+                    it.name.equals("${ISLAND_PREFIX}v$version.apk", ignoreCase = true) ||
+                        it.name.equals("${KASSET_ISLAND_PREFIX}v$version.apk", ignoreCase = true)
+                }
+                else -> {
+                    val preferred = listOf(
+                        "KASSET-native-v$version.apk",
+                        "KASSET-v$version.apk",
+                        "Melo-v$version.apk",
+                    )
+                    preferred.firstNotNullOfOrNull { target ->
+                        apks.singleOrNull { it.name.equals(target, ignoreCase = true) }
+                    } ?: apks.filterNot { candidate ->
+                        val lower = candidate.name.lowercase()
+                        candidate.name.startsWith(TV_PREFIX, ignoreCase = true) ||
+                            candidate.name.startsWith(ISLAND_PREFIX, ignoreCase = true) ||
+                            candidate.name.startsWith(KASSET_TV_PREFIX, ignoreCase = true) ||
+                            candidate.name.startsWith(KASSET_ISLAND_PREFIX, ignoreCase = true) ||
+                            ABI_SPLIT_SUFFIXES.any { lower.endsWith(it) }
+                    }.singleOrNull()
+                }
             }
-            val expected = "${prefix}v${Version.parse(tag)}.apk"
-            val apk = apks.singleOrNull { it.name.equals(expected, ignoreCase = true) }
-                ?: if (tv || island) null else apks.filterNot {
-                    it.name.startsWith(TV_PREFIX, ignoreCase = true) || it.name.startsWith(ISLAND_PREFIX, ignoreCase = true)
-                }.singleOrNull()
             return GitHubRelease(tag, root.optString("body").takeUnless { it == "null" }.orEmpty(), page, apk)
         }
 

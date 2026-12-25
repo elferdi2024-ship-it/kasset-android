@@ -47,6 +47,9 @@ class MeloApplication : Application(), ImageLoaderFactory {
 
     /** Covers stay on disk whatever the CDN's cache headers say: they never change for a given address. */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
+        .memoryCache {
+            coil.memory.MemoryCache.Builder(this).maxSizePercent(0.25).build()
+        }
         .diskCache {
             DiskCache.Builder().directory(File(noBackupFilesDir, "image-cache")).maxSizeBytes(IMAGE_CACHE_BYTES).build()
         }
@@ -64,10 +67,18 @@ class MeloApplication : Application(), ImageLoaderFactory {
         }
         // Without network a cover comes from disk or not at all, at once rather than after a timeout.
         .okHttpClient {
-            okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
-                if (!NetworkMonitor.online.value) throw java.io.IOException("No connection")
-                chain.proceed(chain.request())
-            }.build()
+            okhttp3.OkHttpClient.Builder()
+                .dispatcher(
+                    okhttp3.Dispatcher().apply {
+                        maxRequests = 64
+                        maxRequestsPerHost = 12
+                    }
+                )
+                .connectionPool(okhttp3.ConnectionPool(16, 5, java.util.concurrent.TimeUnit.MINUTES))
+                .addInterceptor { chain ->
+                    if (!NetworkMonitor.online.value) throw java.io.IOException("No connection")
+                    chain.proceed(chain.request())
+                }.build()
         }
         .build()
 

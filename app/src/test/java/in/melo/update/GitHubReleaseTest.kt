@@ -89,6 +89,24 @@ class GitHubReleaseTest {
         assertNull(parse(release(asset("Melo-Island-v1.3.0.apk")).toString())!!.apk)
     }
 
+    @Test fun selectsKassetUniversalApkWhenAbiSplitsExist() {
+        val kasset = JSONObject().put("tag_name", "v1.7.2")
+            .put("body", "## Perf\n- Release build").put("draft", false).put("prerelease", false)
+            .put("html_url", "https://github.com/elferdi2024-ship-it/kasset-android/releases/tag/v1.7.2")
+            .put("assets", JSONArray(listOf(
+                JSONObject().put("name", "KASSET-native-v1.7.2-arm64-v8a.apk").put("size", 70000000)
+                    .put("browser_download_url", "https://github.com/elferdi2024-ship-it/kasset-android/releases/download/v1.7.2/KASSET-native-v1.7.2-arm64-v8a.apk"),
+                JSONObject().put("name", "KASSET-native-v1.7.2-armeabi-v7a.apk").put("size", 65000000)
+                    .put("browser_download_url", "https://github.com/elferdi2024-ship-it/kasset-android/releases/download/v1.7.2/KASSET-native-v1.7.2-armeabi-v7a.apk"),
+                JSONObject().put("name", "KASSET-native-v1.7.2.apk").put("size", 95000000)
+                    .put("browser_download_url", "https://github.com/elferdi2024-ship-it/kasset-android/releases/download/v1.7.2/KASSET-native-v1.7.2.apk"),
+            ))).toString()
+        assertEquals(
+            "KASSET-native-v1.7.2.apk",
+            GitHubRelease.parse(kasset, "elferdi2024-ship-it/kasset-android")!!.apk!!.name,
+        )
+    }
+
     private fun parse(json: String, tv: Boolean = false, island: Boolean = false) =
         GitHubRelease.parse(json, "aarush-io/Melo", tv, island)
 
