@@ -1,5 +1,5 @@
 name: Build problem
-description: Report a problem building Melo from source
+description: Report a problem building KASSET from source
 title: "[Build]: "
 labels: ["build", "needs triage"]
 body:
@@ -14,7 +14,7 @@ body:
     id: os
     attributes:
       label: Operating system
-      placeholder: "Example: macOS 26, Ubuntu 24.04"
+      placeholder: "Example: Windows 11, Ubuntu 24.04"
     validations:
       required: true
 

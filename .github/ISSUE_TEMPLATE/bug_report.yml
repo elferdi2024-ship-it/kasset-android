@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a problem with Melo
+description: Report a problem with KASSET
 title: "[Bug]: "
 labels: ["bug", "needs triage"]
 body:
@@ -12,8 +12,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Melo version or commit
-      placeholder: "Example: 1.1.2 or a1b2c3d"
+      label: KASSET version or commit
+      placeholder: "Example: 1.8.1 or 9a3077b"
     validations:
       required: true
 
@@ -68,17 +68,6 @@ body:
     validations:
       required: true
 
-  - type: dropdown
-    id: account
-    attributes:
-      label: Spotify plan
-      options:
-        - Premium
-        - Free
-        - Not sure
-    validations:
-      required: true
-
   - type: textarea
     id: problem
     attributes:
@@ -104,30 +93,10 @@ body:
     validations:
       required: true
 
-  - type: dropdown
-    id: frequency
-    attributes:
-      label: How often does it happen?
-      options:
-        - Always
-        - Often
-        - Sometimes
-        - Only once
-    validations:
-      required: true
-
-  - type: textarea
-    id: diagnostics
-    attributes:
-      label: Diagnostic report
-      description: Reproduce the problem, then open Settings → Diagnostic report, tap Copy and paste the text here. It contains no username, e-mail address or token.
-      render: text
-    validations:
-      required: false
   - type: textarea
     id: logs
     attributes:
       label: Screenshots or logs
-      description: Redacted `adb logcat` output, for example `adb logcat | grep -i melo`. Remove tokens, usernames and email addresses first.
+      description: Redacted `adb logcat` output with tokens, usernames and email addresses removed.
     validations:
       required: false

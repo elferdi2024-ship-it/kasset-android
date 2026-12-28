@@ -156,13 +156,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.8.1
-          name: KASSET Native Android v1.8.1 (Icon Fix & Melo v1.7.0 Parity)
+          name: KASSET Native Android v1.8.1
           body: |
-            Signed **Release** build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 27`), based on **Melo v1.7.0** under **GPL-3.0**.
+            Signed **Release** build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 27`), GPL-3.0.
 
-            - **Adaptive Launcher Icon fix**: Re-proportioned KASSET emblem to 42% of the 108dp adaptive canvas (fits cleanly inside Android's 66dp safe circle across Squircle, Circle, Rounded Square & Teardrop masks with zero clipping) + subtle accent glow behind Play across all 5 icon variants (Default, Ice, Amethyst, Emerald, Mono) and updated in-app icon previews
-            - **Full Melo v1.7.0 parity**: Lock screen player (6 looks), playback speed (up to 3× podcasts) & skip silence, change source & hide artists, Save to `Music/KASSET`, romanized/tunable lyrics, rebuilt Google/Brutalist/Apple looks, Performance mode & Android Auto live lyrics
-            - **Release & Perf**: RSA-4096 signed Release + ABI splits, mmap `.so`, zero-alloc `MeloMark`, Coil 25% RAM + OkHttp pool
+            - **Adaptive Launcher Icon fix**: Re-proportioned KASSET emblem to 42% of the 108dp adaptive canvas (fits cleanly inside Android's 66dp safe circle across Squircle, Circle, Rounded Square & Teardrop masks with zero clipping) + subtle accent glow behind Play across all 5 icon variants (Default, Ice Blue, Amethyst, Emerald, Mono) and updated in-app icon previews
+            - **Full feature suite**: Lock screen player (6 looks), playback speed (up to 3× podcasts/audiobooks) & skip silence, change source & hide artists, Save to `Music/KASSET`, romanized/tunable lyrics, Google/Brutalist/Apple looks, Performance mode & Android Auto live lyrics
+            - **Release & Perf**: RSA-4096 signed Release + ABI splits, mmap `.so`, zero-alloc emblem drawing, Coil 25% RAM + OkHttp pool
             - Web / PWA: https://kasset.party
           files: |
             KASSET-native-v1.8.1-arm64-v8a.apk

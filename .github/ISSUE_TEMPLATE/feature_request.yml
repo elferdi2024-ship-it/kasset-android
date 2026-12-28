@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement
+description: Suggest an improvement for KASSET
 title: "[Feature]: "
 labels: ["enhancement", "needs triage"]
 body:
@@ -14,7 +14,7 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-      description: What should Melo do? If the official Spotify app has this feature, describe how it behaves there.
+      description: Describe how KASSET should behave.
     validations:
       required: true
 
@@ -29,20 +29,7 @@ body:
         - Lyrics
         - Offline / downloads
         - Settings / appearance
-        - Protocol documentation
         - Build / CI
         - Other
     validations:
       required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-    validations:
-      required: false
-
-  - type: markdown
-    attributes:
-      value: |
-        Out of scope: podcasts, video, Canvas, and anything that bypasses Premium restrictions.

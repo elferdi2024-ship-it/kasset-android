@@ -1,5 +1,5 @@
 name: Question
-description: Ask a question about using or building Melo
+description: Ask a question about using or building KASSET
 title: "[Question]: "
 labels: ["question"]
 body:
@@ -14,6 +14,6 @@ body:
     id: context
     attributes:
       label: Context
-      description: Android version, device, Melo version, what you already tried.
+      description: Android version, device, KASSET version, and what you already tried.
     validations:
       required: false

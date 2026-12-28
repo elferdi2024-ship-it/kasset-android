@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: KASSET Web / PWA
+    url: https://kasset.party
+    about: Open or install KASSET directly in your browser.
   - name: Security policy
-    url: https://github.com/aarush-io/melo/blob/main/SECURITY.md
+    url: https://github.com/elferdi2024-ship-it/kasset-android/blob/main/SECURITY.md
     about: Report security issues privately. Do not post tokens or account details in public issues.
-  - name: Protocol notes
-    url: https://github.com/aarush-io/melo/tree/main/protocol
-    about: Read the documentation of Spotify's Android protocols before asking about them.
+  - name: FAQ
+    url: https://github.com/elferdi2024-ship-it/kasset-android/blob/main/docs/FAQ.md
+    about: Common questions about installing, updating and using KASSET.

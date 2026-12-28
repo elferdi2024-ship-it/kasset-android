@@ -1,38 +1,36 @@
-# Contributing to Melo
+# Contributing to KASSET
 
-Thanks for considering a contribution.
+Thanks for helping improve **KASSET**.
 
-See the [build-from-source guide](docs/BUILDING.md) for the Android SDK requirements and release packaging steps.
+See [docs/BUILDING.md](docs/BUILDING.md) for Android SDK requirements and build instructions.
 
 ## Ways to help
 
 - Report bugs with clear steps to reproduce.
-- Test the app on other Android devices and versions.
-- Improve the protocol notes in [`protocol/`](protocol/), with the evidence level stated (static, tested with doubles, or live).
-- Improve the build, the CI or the documentation.
-- Fix bugs in playback, offline storage, the library or the interface.
-- Translate Melo, or improve one of its translations.
-- Write an add-on: see the [add-on developer guide](docs/ADDONS.md).
+- Test KASSET on different Android devices and versions.
+- Improve playback, offline storage, library sync, performance or UI.
+- Improve translations (`values-fr`, `values-de`, `values-es`, `values-it`, `values-pt-rBR`).
+- Write or document add-ons using the [add-on developer guide](docs/ADDONS.md).
 
 ## Before opening an issue
 
 Include:
 
-- the Melo version or commit;
+- the KASSET version or commit;
 - your Android version and device model;
-- whether you installed a release, a CI artifact or your own build;
+- whether you installed a GitHub release, a CI artifact or your own build;
 - steps to reproduce;
-- relevant `adb logcat` output, **with tokens, usernames and email addresses removed**.
+- relevant `adb logcat` output with **tokens, usernames and email addresses removed**.
 
 ## Pull requests
 
 1. Keep the change focused and explain why it is needed.
-2. Run `./gradlew :app:testPhoneDebugUnitTest :app:lintPhoneDebug`.
-3. For audio changes, check the decoded signal, not only the player state: after a seek and across a track transition.
-4. Write code, comments and documentation in English. New user-facing strings go in `res/values/` (English) and in every translation: `values-fr`, `values-de`, `values-es`, `values-it` and `values-pt-rBR`. `TranslationsTest` fails if a language misses a string or changes its placeholders. French and Italian use the typographic apostrophe (’).
-5. New source files start with the Melo copyright header (see any file under `app/src/main/java`). Files copied from another project keep their original notice, with the Melo line added below it; vendored files that must stay diffable with upstream are left as they are.
+2. Run `./gradlew :sharedUi:testDebugUnitTest :app:testPhoneDebugUnitTest :app:lintPhoneDebug`.
+3. For audio changes, verify decoded audio after seeks and across track transitions.
+4. Keep every translation resource in sync with `res/values/` so `TranslationsTest` passes.
+5. Keep existing copyright and license headers intact per GPL-3.0.
 
 ## What will not be accepted
 
-- Anything that bypasses Premium restrictions, shares accounts or extracts decrypted audio.
-- A switch to the public Web API, App Remote or the installed Spotify app as a dependency.
+- Anything that bypasses service restrictions, shares accounts or leaks credentials/tokens.
+- Committed signing keys, `google-services.json`, or personal account data.

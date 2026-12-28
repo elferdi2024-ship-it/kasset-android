@@ -1,3 +1,3 @@
 # Privacy
 
-Melo's privacy policy lives in the repository root: [PRIVACY.md](https://github.com/aarush-io/melo/blob/main/PRIVACY.md).
+KASSET's privacy policy lives in the repository root: [PRIVACY.md](https://github.com/elferdi2024-ship-it/kasset-android/blob/main/PRIVACY.md).

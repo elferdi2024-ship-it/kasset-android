@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Melo is a small open-source project. Keep discussions useful, respectful and focused on the app and its documentation.
+**KASSET** is an open-source project. Keep discussions useful, respectful and focused on the app and its documentation.
 
 ## Expected behavior
 

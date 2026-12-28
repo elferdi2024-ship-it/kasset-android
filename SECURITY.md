@@ -1,26 +1,26 @@
 # Security Policy
 
-Melo signs in to Spotify with your account and stores a session on your device, so security reports are taken seriously.
+**KASSET** stores optional service sessions on your device, so security reports are taken seriously.
 
 ## What to report
 
-- Credential or token leakage (logs, files, network requests to unexpected hosts).
-- Credentials sent to a CDN or a third-party host.
-- Weaknesses in how the session or offline data is encrypted on the device.
+- Credential or token leakage (logs, files, or requests to unexpected hosts).
+- Credentials sent to a CDN or third-party host.
+- Weaknesses in local session or offline cache encryption.
 - Unexpected network requests.
-- Build integrity problems, for example the runtime hash check being bypassed.
+- Build or update verification integrity issues.
 
 ## What not to report
 
-Spotify account problems, catalog availability or general Spotify service issues that are unrelated to Melo.
+Third-party account restrictions, catalog availability or outages unrelated to KASSET.
 
 ## How to report
 
-Do not open a public issue with sensitive details. Use GitHub's private vulnerability reporting on this repository (Security → Report a vulnerability). If that is not available, open a minimal issue asking for a private channel.
+Do not open a public issue with sensitive details. Use GitHub's private vulnerability reporting on [elferdi2024-ship-it/kasset-android](https://github.com/elferdi2024-ship-it/kasset-android/security) (**Security → Report a vulnerability**). If unavailable, open a minimal issue requesting a private channel.
 
 ## Trust model
 
-- Melo talks to Spotify's own services. For lyrics, it also asks third-party lyrics services (lrc.red, BetterLyrics, LyricsPlus, Unison, LRCLIB, KuGou) with the title, artist, album and duration only. Each is on by default and can be turned off in Settings → Lyrics sources. There is no Melo server, analytics or tracking.
-- Your password is never stored. The email-code sign-in does not use a password at all.
-- The session credential is encrypted with an Android Keystore key and never leaves the device except to Spotify's login service.
-- You can build the APK yourself from this repository.
+- KASSET talks directly to the music services you choose (YouTube Music, optional Spotify metadata sync, optional add-ons). Lyrics requests send only track title, artist, album and duration and can be toggled in **Settings → Lyrics sources**.
+- Passwords are never stored.
+- Session credentials are encrypted using Android Keystore keys and never leave the device except to the corresponding login service.
+- Signed releases are built directly from this public repository with our persistent RSA-4096 key.
