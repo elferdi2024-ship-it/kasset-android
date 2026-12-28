@@ -151,12 +151,25 @@ internal suspend fun firstWordTimed(
     show: (Lyrics) -> Unit = {},
     lateMs: Long = 2_500,
 ): Pair<String, Lyrics>? = coroutineScope {
-    fun start(ask: suspend () -> String?) = async(Dispatchers.Default) {
+    val foundWords = java.util.concurrent.atomic.AtomicBoolean(false)
+    fun start(markWords: Boolean, ask: suspend () -> String?) = async(Dispatchers.Default) {
         val raw = try { ask() } catch (stopped: CancellationException) { throw stopped } catch (_: Exception) { null }
-        raw?.takeIf(String::isNotBlank)?.let { text -> LyricsUtils.parseLyrics(text).takeIf(::hasContent)?.let { text to it } }
+        raw?.takeIf(String::isNotBlank)?.let { text ->
+            LyricsUtils.parseLyrics(text).takeIf(::hasContent)?.let { parsed ->
+                if (markWords && parsed.synced.orEmpty().any { !it.words.isNullOrEmpty() }) {
+                    foundWords.set(true)
+                }
+                text to parsed
+            }
+        }
     }
-    val sooner = early.map(::start)
-    val jobs = sooner + late.map { ask -> start { withTimeoutOrNull(lateMs) { sooner.joinAll() }; ask() } }
+    val sooner = early.map { ask -> start(markWords = true, ask = ask) }
+    val jobs = sooner + late.map { ask ->
+        start(markWords = false) {
+            withTimeoutOrNull(lateMs) { sooner.joinAll() }
+            if (foundWords.get()) null else ask()
+        }
+    }
     var timed: Pair<String, Lyrics>? = null
     var plain: Pair<String, Lyrics>? = null
     try {

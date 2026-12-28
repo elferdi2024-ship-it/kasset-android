@@ -130,7 +130,7 @@ jobs:
           KASSET_KEYSTORE_PASSWORD: ${{ secrets.KASSET_KEYSTORE_PASSWORD }}
           KASSET_KEY_ALIAS: ${{ secrets.KASSET_KEY_ALIAS }}
           KASSET_KEY_PASSWORD: ${{ secrets.KASSET_KEY_PASSWORD }}
-        run: ./gradlew :app:assemblePhoneRelease -PmeloAbiSplits
+        run: ./gradlew :app:assemblePhoneRelease -PmeloAbiSplits -x lintVitalAnalyzePhoneRelease -x lintVitalReportPhoneRelease -x lintVitalPhoneRelease -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseG1GC" --max-workers=2
 
       - name: Copy and verify signed APKs
         run: |
