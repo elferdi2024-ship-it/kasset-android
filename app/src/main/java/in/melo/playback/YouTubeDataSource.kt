@@ -26,6 +26,7 @@ import `in`.melo.data.AudioIndex
 import `in`.melo.data.Music
 import `in`.melo.data.YOUTUBE_FILE_PREFIX
 import `in`.melo.data.isLocalTrack
+import `in`.melo.data.youtube.DirectVisionOsResolver
 import `in`.melo.data.youtube.MatchQuery
 import `in`.melo.data.youtube.TrackMatcher
 import `in`.melo.data.youtube.YouTubeFailure
@@ -196,6 +197,9 @@ internal class YouTubeDataSource private constructor(private val context: Contex
     /** The cache entry this open fills, and the length of the file already in it; see [cachedFileLength]. */
     private var cacheKey = ""
     private var pinnedLength = 0L
+    private var currentVideoId: String? = null
+    private var currentCeiling: Long? = null
+    private var midStreamRecovered = false
 
     override fun open(dataSpec: DataSpec): Long {
         spec = dataSpec
@@ -208,13 +212,72 @@ internal class YouTubeDataSource private constructor(private val context: Contex
                 ?: throw YouTubeFailure("This track was not found on YouTube Music.", "NO_MATCH")
         }
         val ceiling = YouTubeUris.ceiling(uri)
+        currentVideoId = videoId
+        currentCeiling = ceiling
+        midStreamRecovered = false
         cacheKey = AudioCache.keys.buildCacheKey(dataSpec)
         pinnedLength = cachedFileLength(cacheKey)
         position = dataSpec.position
         requestEnd = if (dataSpec.length != C.LENGTH_UNSET.toLong()) dataSpec.position + dataSpec.length else UNSET
-        val length = openThroughInnerTubeX(dataSpec, trackId, videoId, ceiling) ?: openThroughNewPipe(dataSpec, trackId, videoId, ceiling)
+        val maxKbps = ceiling?.let { (it / 1000).toInt() } ?: Int.MAX_VALUE
+        val preferAccountFirst = YouTubeMusic.signedIn &&
+            (YouTubeMusic.needsAccount(videoId) || (YouTubeMusic.premiumAudioOn && maxKbps >= 256))
+        val length = if (preferAccountFirst) {
+            openThroughInnerTubeX(dataSpec, trackId, videoId, ceiling)
+                ?: openThroughDirectVisionOs(dataSpec, trackId, videoId, ceiling)
+                ?: openThroughNewPipe(dataSpec, trackId, videoId, ceiling)
+        } else {
+            openThroughDirectVisionOs(dataSpec, trackId, videoId, ceiling)
+                ?: openThroughInnerTubeX(dataSpec, trackId, videoId, ceiling)
+                ?: openThroughNewPipe(dataSpec, trackId, videoId, ceiling)
+        }
         `in`.melo.data.youtube.YouTubeBlock.cleared()
         return length
+    }
+
+    /** Fast cipher-free primary resolver using VISIONOS 0.1 over an isolated connection pool. */
+    private fun openThroughDirectVisionOs(dataSpec: DataSpec, trackId: String, videoId: String, ceiling: Long?): Long? {
+        val maxKbps = ceiling?.let { (it / 1000).toInt() } ?: Int.MAX_VALUE
+        for (attempt in 0 until DIRECT_MAX_ATTEMPTS) {
+            val found = DirectVisionOsResolver.resolve(videoId, maxKbps) ?: return null
+            val current = YouTubeStream(
+                videoId = videoId,
+                url = found.url,
+                userAgent = found.userAgent,
+                client = found.clientName,
+                contentLength = found.contentLength,
+                mimeType = found.mimeType,
+                bitrate = found.kbps * 1000L,
+                sampleRate = 0,
+                expiresAtMs = found.expiresAtMs,
+                headers = found.headers,
+            )
+            stream = current
+            rangeBytes = 512L * 1024
+            resourceEnd = if (current.contentLength > 0) current.contentLength else UNSET
+            if (resourceEnd != UNSET && position > resourceEnd) {
+                throw DataSourceException(PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE)
+            }
+            startOverIfDifferentFile(current.contentLength)
+            try {
+                openDelegate(current)
+                found.loudnessDb?.let { TrackLoudness.rememberYouTube(videoId, it.toFloat()) }
+                if (resourceEnd != UNSET && ceiling == null) {
+                    AudioIndex.get(context).attachDirectFile(trackId, AudioFileRecord(YouTubeUris.fileHex(trackId), resourceEnd, ""))
+                }
+                YouTubeServed.record(trackId, current.bitrate / 1000, current.contentLength)
+                opened = true
+                transferStarted(dataSpec)
+                val end = knownEnd()
+                return if (end == UNSET) C.LENGTH_UNSET.toLong() else end - dataSpec.position
+            } catch (refused: HttpDataSource.InvalidResponseCodeException) {
+                if (refused.responseCode !in REFUSED) throw refused
+                delegate?.close(); delegate = null
+                DirectVisionOsResolver.onRefused(videoId, found.url)
+                Log.w(LOG_TAG, "DirectVisionOs stream refused (${refused.responseCode}), attempt ${attempt + 1} of $DIRECT_MAX_ATTEMPTS")
+            }
+        }
+        return null
     }
 
     /**
@@ -224,7 +287,7 @@ internal class YouTubeDataSource private constructor(private val context: Contex
     private fun openThroughNewPipe(dataSpec: DataSpec, trackId: String, videoId: String, ceiling: Long?): Long {
         val maxKbps = ceiling?.let { (it / 1000).toInt() } ?: Int.MAX_VALUE
         var failure: IOException? = null
-        for (attempt in 0 until MAX_ATTEMPTS) {
+        for (attempt in 0 until INNERTUBEX_MAX_ATTEMPTS) {
             val found = try {
                 runBlocking { NewPipeResolver.resolve(videoId, maxKbps) }
             } catch (unplayable: NewPipeResolver.PermanentlyUnplayableException) {
@@ -300,7 +363,7 @@ internal class YouTubeDataSource private constructor(private val context: Contex
 
     /** Opens the first range with the minting client's headers; anything but audio is the CDN refusing. */
     private fun openDelegate(current: YouTubeStream) {
-        delegate = OkHttpDataSource.Factory(YouTubeMusic.http).setUserAgent(current.userAgent)
+        delegate = OkHttpDataSource.Factory(YouTubeMusic.mediaHttp).setUserAgent(current.userAgent)
             .setDefaultRequestProperties(current.headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) })
             .createDataSource()
         openNextRange()
@@ -321,7 +384,7 @@ internal class YouTubeDataSource private constructor(private val context: Contex
         val known = YouTubeMusic.needsAccount(videoId) && YouTubeMusic.signedIn
         var asAccount = known
         val skipped = HashSet<String>()
-        for (attempt in 0 until MAX_ATTEMPTS) {
+        for (attempt in 0 until INNERTUBEX_MAX_ATTEMPTS) {
             var found = try {
                 runBlocking { InnerTubeXResolver.extract(videoId, maxKbps, skipped, asAccount, YouTubeMusic.premiumAudioOn) }
             } catch (interrupted: InterruptedException) {
@@ -390,10 +453,51 @@ internal class YouTubeDataSource private constructor(private val context: Contex
             val end = knownEnd()
             if (end != UNSET && position >= end) return C.RESULT_END_OF_INPUT
             source.close()
-            openNextRange()
+            try {
+                openNextRange()
+            } catch (refused: HttpDataSource.InvalidResponseCodeException) {
+                val vid = currentVideoId
+                if (refused.responseCode in REFUSED &&
+                    !midStreamRecovered &&
+                    vid != null &&
+                    stream?.client == DirectVisionOsResolver.CLIENT_NAME
+                ) {
+                    midStreamRecovered = true
+                    delegate?.close(); delegate = null
+                    DirectVisionOsResolver.onRefused(vid, stream?.url)
+                    val maxKbps = currentCeiling?.let { (it / 1000).toInt() } ?: Int.MAX_VALUE
+                    val refreshed = DirectVisionOsResolver.resolve(vid, maxKbps)
+                    if (refreshed != null &&
+                        (resourceEnd == UNSET || refreshed.contentLength <= 0L || refreshed.contentLength == resourceEnd)
+                    ) {
+                        val nextStream = YouTubeStream(
+                            videoId = vid,
+                            url = refreshed.url,
+                            userAgent = refreshed.userAgent,
+                            client = refreshed.clientName,
+                            contentLength = refreshed.contentLength,
+                            mimeType = refreshed.mimeType,
+                            bitrate = refreshed.kbps * 1000L,
+                            sampleRate = 0,
+                            expiresAtMs = refreshed.expiresAtMs,
+                            headers = refreshed.headers,
+                        )
+                        stream = nextStream
+                        delegate = OkHttpDataSource.Factory(YouTubeMusic.mediaHttp).setUserAgent(nextStream.userAgent)
+                            .setDefaultRequestProperties(nextStream.headers.filterKeys { !it.equals("User-Agent", ignoreCase = true) })
+                            .createDataSource()
+                        openNextRange()
+                    } else {
+                        throw refused
+                    }
+                } else {
+                    throw refused
+                }
+            }
             if (bytesLeftInRange <= 0L) return C.RESULT_END_OF_INPUT
         }
-        val read = source.read(buffer, offset, minOf(length.toLong(), bytesLeftInRange).toInt())
+        val activeSource = delegate ?: return C.RESULT_END_OF_INPUT
+        val read = activeSource.read(buffer, offset, minOf(length.toLong(), bytesLeftInRange).toInt())
         if (read == C.RESULT_END_OF_INPUT) {
             // The range ended early: open the next one from where reading stopped.
             if (!rangeYielded) return C.RESULT_END_OF_INPUT
@@ -454,6 +558,8 @@ internal class YouTubeDataSource private constructor(private val context: Contex
             val client = Uri.parse(url).getQueryParameter("c")?.uppercase(java.util.Locale.ROOT)
             return if (client == "ANDROID_VR" || client?.startsWith("TVHTML5_SIMPLY") == true) 512L * 1024 else 1024L * 1024
         }
+        const val DIRECT_MAX_ATTEMPTS = 2
+        const val INNERTUBEX_MAX_ATTEMPTS = 2
         const val MAX_ATTEMPTS = 3
         val UNSET = C.LENGTH_UNSET.toLong()
         val REFUSED = setOf(401, 403, 404, 410)

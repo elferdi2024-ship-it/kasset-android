@@ -97,7 +97,6 @@ internal object InnerTubeXResolver {
         }
         scope.launch {
             cipherService.setPreprocessedPlayerCache(::readPlayer, ::writePlayer)
-            warm(WARM_DELAY_MS)
         }
     }
 
@@ -161,14 +160,18 @@ internal object InnerTubeXResolver {
     }
 
     private val http = HttpClient(OkHttp) {
-        engine { preconfigured = YouTubeMusic.http }
+        engine {
+            preconfigured = YouTubeMusic.http.newBuilder()
+                .connectionPool(okhttp3.ConnectionPool(8, 2, java.util.concurrent.TimeUnit.MINUTES))
+                .build()
+        }
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true })
         }
         install(HttpTimeout) {
-            requestTimeoutMillis = 30_000
-            connectTimeoutMillis = 15_000
-            socketTimeoutMillis = 20_000
+            requestTimeoutMillis = 12_000
+            connectTimeoutMillis = 8_000
+            socketTimeoutMillis = 10_000
         }
         expectSuccess = false
     }
@@ -251,19 +254,21 @@ internal object InnerTubeXResolver {
         applySession()
         // Premium's rung is ~256 kbps; a ceiling under that couldn't keep it.
         val premiumOpus = premium && maxKbps >= PREMIUM_OPUS_KBPS
-        val stream = CipherSolverGuard.guarded { extractor.extract(
-            videoId = videoId,
-            hints = ContentHints(isUploaded = true.takeIf { uploaded })
-                .withPremium(premiumOpus)
-                .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true),
-            excludedClients = excludedFor(videoId) + skipClients,
-            audioQuality = when {
-                maxKbps <= LOW_KBPS -> AudioQuality.LOW
-                premiumOpus -> AudioQuality.HIGH
-                else -> AudioQuality.AUTO
-            },
-            clientPlaybackNonce = generateClientPlaybackNonce(),
-        ) } ?: return null
+        val stream = kotlinx.coroutines.withTimeoutOrNull(EXTRACT_TIMEOUT_MS) {
+            CipherSolverGuard.guarded { extractor.extract(
+                videoId = videoId,
+                hints = ContentHints(isUploaded = true.takeIf { uploaded })
+                    .withPremium(premiumOpus)
+                    .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true),
+                excludedClients = excludedFor(videoId) + skipClients,
+                audioQuality = when {
+                    maxKbps <= LOW_KBPS -> AudioQuality.LOW
+                    premiumOpus -> AudioQuality.HIGH
+                    else -> AudioQuality.AUTO
+                },
+                clientPlaybackNonce = generateClientPlaybackNonce(),
+            ) }
+        } ?: return null
         check(stream.sabrBootstrap == null) { "SABR is not supported by this playback engine" }
         val extracted = Extracted(
             videoId = videoId,
@@ -312,10 +317,10 @@ internal object InnerTubeXResolver {
 
     /** On every sign-in and sign-out: a new cookie or visitor means a new player config and PoToken binding. */
     fun onSessionChanged() {
+        `in`.melo.data.youtube.DirectVisionOsResolver.onSessionChanged()
         excluded.clear()
         minted.clear()
         recent.clear()
-        if (prefs != null) warm(0)
     }
 
     private fun excludedFor(videoId: String): Set<String> {
@@ -338,6 +343,7 @@ internal object InnerTubeXResolver {
     private const val MAX_REMEMBERED = 64
     /** Off the cold-start path; the first tap on a track is rarely sooner. */
     private const val WARM_DELAY_MS = 2_000L
+    private const val EXTRACT_TIMEOUT_MS = 12_000L
     private const val KEPT_PLAYERS = 3
     private const val EXPIRY_MARGIN_MS = 5 * 60 * 1000L
 }

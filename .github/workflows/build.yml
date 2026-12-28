@@ -134,10 +134,10 @@ jobs:
 
       - name: Copy and verify signed APKs
         run: |
-          cp app/build/outputs/apk/phone/release/app-phone-universal-release.apk KASSET-native-v1.8.2.apk
-          cp app/build/outputs/apk/phone/release/app-phone-arm64-v8a-release.apk KASSET-native-v1.8.2-arm64-v8a.apk
-          cp app/build/outputs/apk/phone/release/app-phone-armeabi-v7a-release.apk KASSET-native-v1.8.2-armeabi-v7a.apk
-          for apk in KASSET-native-v1.8.2.apk KASSET-native-v1.8.2-arm64-v8a.apk KASSET-native-v1.8.2-armeabi-v7a.apk; do
+          cp app/build/outputs/apk/phone/release/app-phone-universal-release.apk KASSET-native-v1.8.3.apk
+          cp app/build/outputs/apk/phone/release/app-phone-arm64-v8a-release.apk KASSET-native-v1.8.3-arm64-v8a.apk
+          cp app/build/outputs/apk/phone/release/app-phone-armeabi-v7a-release.apk KASSET-native-v1.8.3-armeabi-v7a.apk
+          for apk in KASSET-native-v1.8.3.apk KASSET-native-v1.8.3-arm64-v8a.apk KASSET-native-v1.8.3-armeabi-v7a.apk; do
             "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
             ls -lh "$apk"
           done
@@ -147,27 +147,27 @@ jobs:
         with:
           name: kasset-native-release-apks
           path: |
-            KASSET-native-v1.8.2.apk
-            KASSET-native-v1.8.2-arm64-v8a.apk
-            KASSET-native-v1.8.2-armeabi-v7a.apk
+            KASSET-native-v1.8.3.apk
+            KASSET-native-v1.8.3-arm64-v8a.apk
+            KASSET-native-v1.8.3-armeabi-v7a.apk
 
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.8.2
-          name: KASSET Native Android v1.8.2
+          tag_name: v1.8.3
+          name: KASSET Native Android v1.8.3
           body: |
-            Signed **Release** build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 28`), licensed under **GPL-3.0**.
+            Signed **Release** build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 29`), licensed under **GPL-3.0**.
 
-            - **Faster parallel downloads**: Raised `DownloadCenter` concurrency and thread pool from `2` to `3` tracks at once
-            - **Transient download retries**: Automatic retry with backoff (`2s`, `5s`) in `prepareTrack()` before marking a track failed while online
-            - **Clean post-update flow**: Removed upstream Discord invite popup after version upgrades so updates stay 100% KASSET
+            - **Fast playback fix (`DirectVisionOsResolver`)**: Cipher-free `VISIONOS 0.1` direct stream resolver with isolated connections, automatic `visitorData` rotation and mid-stream 403 recovery
+            - **Dedicated OkHttp pools**: Separated `YouTubeMusic.http` (catalog) and `YouTubeMusic.mediaHttp` (streaming/downloads) so parallel downloads never starve search or navigation
+            - **Eliminated Main-thread stalls**: Disabled cold-start `PoTokenWebView` prewarm on `Dispatchers.Main`, capped `InnerTubeX` fallback timeout (`12s`), and trimmed `SongFirst.TAP_MS` (`1.2s`)
             - **Web / PWA**: https://kasset.party
           files: |
-            KASSET-native-v1.8.2-arm64-v8a.apk
-            KASSET-native-v1.8.2-armeabi-v7a.apk
-            KASSET-native-v1.8.2.apk
+            KASSET-native-v1.8.3-arm64-v8a.apk
+            KASSET-native-v1.8.3-armeabi-v7a.apk
+            KASSET-native-v1.8.3.apk
           prerelease: false
           make_latest: 'true'
 

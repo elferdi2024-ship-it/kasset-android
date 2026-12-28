@@ -58,11 +58,30 @@ object YouTubeMusic {
     private var app: Context? = null
     internal val http: OkHttpClient = OkHttpClient.Builder()
         // Offline mode and lost connections stop YouTube Music requests as they stop Spotify's.
+        .dispatcher(okhttp3.Dispatcher().apply {
+            maxRequests = 64
+            maxRequestsPerHost = 16
+        })
+        .connectionPool(okhttp3.ConnectionPool(16, 5, TimeUnit.MINUTES))
         .addInterceptor { chain ->
             if (!`in`.melo.data.NetworkMonitor.online.value) throw IOException("No connection")
             chain.proceed(chain.request())
         }
-        .connectTimeout(10, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).callTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(8, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(18, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true).build()
+
+    /** Dedicated pool for audio streaming & downloads so bulk media never starves catalog API calls. */
+    internal val mediaHttp: OkHttpClient = OkHttpClient.Builder()
+        .dispatcher(okhttp3.Dispatcher().apply {
+            maxRequests = 64
+            maxRequestsPerHost = 16
+        })
+        .connectionPool(okhttp3.ConnectionPool(16, 5, TimeUnit.MINUTES))
+        .addInterceptor { chain ->
+            if (!`in`.melo.data.NetworkMonitor.online.value) throw IOException("No connection")
+            chain.proceed(chain.request())
+        }
+        .connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).callTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true).build()
 
     fun init(context: Context) { if (app == null) app = context.applicationContext }

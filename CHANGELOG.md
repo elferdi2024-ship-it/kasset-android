@@ -1,5 +1,11 @@
 # Changelog
 
+## KASSET v1.8.3 (versionCode 29)
+
+- Fast cipher-free `VISIONOS 0.1` direct stream resolver (`DirectVisionOsResolver`) with isolated connections, automatic `visitorData` rotation and mid-stream HTTP 403 recovery.
+- Separate high-throughput OkHttp pools (`YouTubeMusic.http` for catalog vs `YouTubeMusic.mediaHttp` for streaming/downloads) so parallel downloads never starve search or navigation.
+- Disabled cold-start Main-thread `PoTokenWebView` prewarm, capped `InnerTubeX` fallback timeout (`12s`), and trimmed `SongFirst.TAP_MS` (`1.2s`).
+
 ## KASSET v1.8.2 (versionCode 28)
 
 - Faster parallel downloads (`maxParallelDownloads` and worker pool increased from `2` to `3`).

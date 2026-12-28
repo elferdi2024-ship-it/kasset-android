@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap
 @androidx.annotation.OptIn(UnstableApi::class)
 internal object SongFirst {
     /** How long a tap may wait for the song before the video plays. */
-    const val TAP_MS = 2_500L
+    const val TAP_MS = 1_200L
     /** For work nobody is waiting on. */
     const val PATIENT_MS = 15_000L
     private const val TAG = "MeloSongFirst"
