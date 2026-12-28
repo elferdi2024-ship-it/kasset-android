@@ -173,7 +173,7 @@ object Together {
     /** No name of their own yet: the others would see the phone's model. */
     fun needsName(): Boolean = nickname().isBlank() && profile.first == null
 
-    fun displayName(): String = nickname().ifBlank { profile.first ?: Build.MODEL.orEmpty().ifBlank { "Melo" } }.take(MAX_NAME)
+    fun displayName(): String = nickname().ifBlank { profile.first ?: Build.MODEL.orEmpty().ifBlank { "KASSET" } }.take(MAX_NAME)
 
     // ----------------------------------------------------------------------------- membership --
 

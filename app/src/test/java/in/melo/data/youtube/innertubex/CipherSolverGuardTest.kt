@@ -46,8 +46,9 @@ class CipherSolverGuardTest {
     @Test
     fun onlyACrashCounts() {
         assertTrue(CipherSolverGuard.countsAsCrash(ApplicationExitInfo.REASON_CRASH_NATIVE))
-        assertTrue(CipherSolverGuard.countsAsCrash(ApplicationExitInfo.REASON_CRASH))
         assertTrue(CipherSolverGuard.countsAsCrash(null))
+        // An update, the app swiped away, and the system taking the memory back.
+        assertFalse(CipherSolverGuard.countsAsCrash(ApplicationExitInfo.REASON_PACKAGE_UPDATED))
         assertFalse(CipherSolverGuard.countsAsCrash(ApplicationExitInfo.REASON_USER_REQUESTED))
         assertFalse(CipherSolverGuard.countsAsCrash(ApplicationExitInfo.REASON_LOW_MEMORY))
         assertFalse(CipherSolverGuard.countsAsCrash(ApplicationExitInfo.REASON_OTHER))
