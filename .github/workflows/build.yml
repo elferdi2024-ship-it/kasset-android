@@ -134,10 +134,10 @@ jobs:
 
       - name: Copy and verify signed APKs
         run: |
-          cp app/build/outputs/apk/phone/release/app-phone-universal-release.apk KASSET-native-v1.8.0.apk
-          cp app/build/outputs/apk/phone/release/app-phone-arm64-v8a-release.apk KASSET-native-v1.8.0-arm64-v8a.apk
-          cp app/build/outputs/apk/phone/release/app-phone-armeabi-v7a-release.apk KASSET-native-v1.8.0-armeabi-v7a.apk
-          for apk in KASSET-native-v1.8.0.apk KASSET-native-v1.8.0-arm64-v8a.apk KASSET-native-v1.8.0-armeabi-v7a.apk; do
+          cp app/build/outputs/apk/phone/release/app-phone-universal-release.apk KASSET-native-v1.8.1.apk
+          cp app/build/outputs/apk/phone/release/app-phone-arm64-v8a-release.apk KASSET-native-v1.8.1-arm64-v8a.apk
+          cp app/build/outputs/apk/phone/release/app-phone-armeabi-v7a-release.apk KASSET-native-v1.8.1-armeabi-v7a.apk
+          for apk in KASSET-native-v1.8.1.apk KASSET-native-v1.8.1-arm64-v8a.apk KASSET-native-v1.8.1-armeabi-v7a.apk; do
             "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
             ls -lh "$apk"
           done
@@ -147,31 +147,27 @@ jobs:
         with:
           name: kasset-native-release-apks
           path: |
-            KASSET-native-v1.8.0.apk
-            KASSET-native-v1.8.0-arm64-v8a.apk
-            KASSET-native-v1.8.0-armeabi-v7a.apk
+            KASSET-native-v1.8.1.apk
+            KASSET-native-v1.8.1-arm64-v8a.apk
+            KASSET-native-v1.8.1-armeabi-v7a.apk
 
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.8.0
-          name: KASSET Native Android v1.8.0 (Melo v1.7.0 Parity)
+          tag_name: v1.8.1
+          name: KASSET Native Android v1.8.1 (Icon Fix & Melo v1.7.0 Parity)
           body: |
-            Signed **Release** build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 26`), fully updated to **Melo v1.7.0** under **GPL-3.0**.
+            Signed **Release** build of **KASSET — Play Your Side** (`party.kasset.app`, `versionCode 27`), based on **Melo v1.7.0** under **GPL-3.0**.
 
-            - **Lock screen player**: 6 looks (Cover, Quiet, Material, Poster, Lyrics, Night) with clock, timed lyrics, Like & corner shortcuts
-            - **Playback speed & Skip silence**: 0.5×–2× music, up to 3× podcasts/audiobooks (per-type memory), optional Skip silence
-            - **Change source & Hide artists**: Pick alternate copies (YTM, Muzo, JioSaavn, add-ons) remembered per song; hide artists from Home/Autoplay
-            - **Save to `Music/KASSET`**: Copy downloaded songs/albums/playlists with embedded metadata and cover art
-            - **Romanized & tunable lyrics**: Hangul, Japanese, Cyrillic, Greek & Indic transliteration, size/spacing/blur & 3-tap sync calibration
-            - **Rebuilt Google, Brutalist & Apple looks**, **Screen refresh rate / Performance mode**, **Android Auto live lyrics**, and cleaner menus/search/downloads
-            - **KASSET brand & perf**: Official K-Cassette-Play emblem, RSA-4096 signed Release + ABI splits, mmap `.so`, zero-alloc `MeloMark`, Coil 25% RAM + OkHttp pool
+            - **Adaptive Launcher Icon fix**: Re-proportioned KASSET emblem to 42% of the 108dp adaptive canvas (fits cleanly inside Android's 66dp safe circle across Squircle, Circle, Rounded Square & Teardrop masks with zero clipping) + subtle accent glow behind Play across all 5 icon variants (Default, Ice, Amethyst, Emerald, Mono) and updated in-app icon previews
+            - **Full Melo v1.7.0 parity**: Lock screen player (6 looks), playback speed (up to 3× podcasts) & skip silence, change source & hide artists, Save to `Music/KASSET`, romanized/tunable lyrics, rebuilt Google/Brutalist/Apple looks, Performance mode & Android Auto live lyrics
+            - **Release & Perf**: RSA-4096 signed Release + ABI splits, mmap `.so`, zero-alloc `MeloMark`, Coil 25% RAM + OkHttp pool
             - Web / PWA: https://kasset.party
           files: |
-            KASSET-native-v1.8.0-arm64-v8a.apk
-            KASSET-native-v1.8.0-armeabi-v7a.apk
-            KASSET-native-v1.8.0.apk
+            KASSET-native-v1.8.1-arm64-v8a.apk
+            KASSET-native-v1.8.1-armeabi-v7a.apk
+            KASSET-native-v1.8.1.apk
           prerelease: false
           make_latest: 'true'
 

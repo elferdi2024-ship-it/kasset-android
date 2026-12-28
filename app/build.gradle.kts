@@ -56,8 +56,8 @@ android {
         applicationId = providers.gradleProperty("meloTestApplicationId").getOrElse("party.kasset.app")
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.8.0"
+        versionCode = 27
+        versionName = "1.8.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // A fork must never offer the upstream APK as an update.
         buildConfigField("String", "UPDATE_REPOSITORY", "\"$updateRepository\"")
