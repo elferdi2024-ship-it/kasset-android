@@ -42,7 +42,7 @@ class MusicFolderTest {
         // A name that starts with a dot would be hidden.
         assertEquals("hidden", soundFileName(".hidden", ""))
         assertEquals("Only Artist", soundFileName("", "Only Artist"))
-        assertEquals("Melo", soundFileName("???", " "))
+        assertEquals("KASSET", soundFileName("???", " "))
     }
 
     @Test fun otherScriptsKeepTheirJoinersAndLoseTheirMarks() {

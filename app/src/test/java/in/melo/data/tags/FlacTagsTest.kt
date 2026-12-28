@@ -67,7 +67,8 @@ class FlacTagsTest {
         val first = blocks(patched(flac(0 to stream), SongTags("Old", "Someone", "First", cover)))
         val gain = VorbisDetails.comments(SongTags("Old", "Someone", "First")).let { old ->
             val line = "REPLAYGAIN_TRACK_GAIN=-6.5 dB".toByteArray()
-            ByteBuffer.allocate(old.size + 4 + line.size).order(ByteOrder.LITTLE_ENDIAN).put(old).putInt(line.size).put(line).also { it.putInt(8, 4) }.array()
+            val vendorLen = ByteBuffer.wrap(old).order(ByteOrder.LITTLE_ENDIAN).int
+            ByteBuffer.allocate(old.size + 4 + line.size).order(ByteOrder.LITTLE_ENDIAN).put(old).putInt(line.size).put(line).also { it.putInt(4 + vendorLen, 4) }.array()
         }
         val seek = ByteArray(18) { 9 }
         val file = flac(0 to stream, 3 to seek, 4 to gain, first[2], 2 to ByteArray(6) { 5 }, 1 to ByteArray(100))
