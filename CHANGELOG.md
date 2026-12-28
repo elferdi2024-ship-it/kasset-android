@@ -1,5 +1,11 @@
 # Changelog
 
+## KASSET v1.8.2 (versionCode 28)
+
+- Faster parallel downloads (`maxParallelDownloads` and worker pool increased from `2` to `3`).
+- Automatic retry with backoff (`2s`, `5s`) in `DownloadCenter.prepareTrack()` for transient resolution failures while online.
+- Removed upstream community/Discord invite popup after updates so the post-update flow stays cleanly KASSET.
+
 ## KASSET v1.8.1 (versionCode 27)
 
 - Rebalanced Android adaptive launcher icon to 42% of the 108dp canvas so all four corners sit cleanly inside Android's 66dp safe zone across Squircle, Circle, Rounded Square and Teardrop masks, with a subtle accent glow behind Play across all 5 icon variants.

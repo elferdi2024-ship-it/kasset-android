@@ -98,7 +98,7 @@ object DownloadCenter {
                 .getOrDefault(emptySet())
             loaded = true
         }
-        val executor = Executors.newFixedThreadPool(2)
+        val executor = Executors.newFixedThreadPool(3)
         // Tracks are kept as their YouTube Music file, or as an add-on's file. YouTube Music files have no length before they are opened:
         // the chain writes them whole. Earlier Spotify HLS requests only ever need removing, which a
         // progressive downloader does by key; the sweep then releases their segments.
@@ -114,7 +114,7 @@ object DownloadCenter {
         }
         DownloadManager(application, DefaultDownloadIndex(AudioCache.database(application)).also { index = it }, downloaders).also { created ->
             manager = created
-            created.maxParallelDownloads = 2
+            created.maxParallelDownloads = 3
             created.addListener(object : DownloadManager.Listener {
                 override fun onInitialized(downloadManager: DownloadManager) {
                     // Existing 1.1.0 downloads have no collection metadata: preserve them as singles.
@@ -456,47 +456,55 @@ object DownloadCenter {
     private suspend fun prepareTrack(track: Music, current: DownloadManager, replacement: Boolean) {
         val context = checkNotNull(app)
         val requestId = if (replacement) Replacements.stagedId(track.id) else track.id
-        try {
-            withContext(Dispatchers.IO) { AudioIndex.get(context).describe(track, played = false) }
-            // YouTube Music tracks and Spotify tracks are both kept as their YouTube Music file, at
-            // the download quality of the connection it is fetched on. A capped file has a key of
-            // its own, which playback reads back from the request. At Lossless, an add-on that
-            // allows downloads and holds the recording supplies the file instead.
-            val settings = `in`.melo.data.preferences.SettingsStore.get(context).settings.value
-            val quality = `in`.melo.data.AudioQuality.currentDownload(context, settings)
-            // The listener's pick is kept as it is; one that cannot be leaves the usual copy.
-            val pick = SourcePicks.of(track.id)?.takeIf { refusedPicks[track.id] != it }
-            val picked = pick?.let { pickedRequest(context, track, it, requestId, quality.ceiling) }
-            if (pick != null && picked == null) {
-                refusedPicks[track.id] = pick
-                // The file it has already stands.
-                if (replacement) { setReplacing(mutableReplacing.value - track.id); return }
-            }
-            val address = YouTubeUris.of(track)
-            // A video is kept as its song, under the video's own id so the library still finds it.
-            val song = if (picked != null) null else SongFirst.find(address, SongFirst.PATIENT_MS)
-            val addonFile = if (picked != null) null else addonFileFor(context, track, song, quality == `in`.melo.data.AudioQuality.LOSSLESS)
-            val request = picked ?: if (addonFile != null) {
-                DownloadRequest.Builder(requestId, android.net.Uri.parse(addonFile.stream.url))
-                    .setCustomCacheKey(addonFileKey(addonFile.addonId, track.id))
-                    .setData(encodePins(listOf(track)).toByteArray()).build()
-            } else {
-                val ceiling = quality.ceiling
-                checkNotNull(address)
-                val file = if (address.authority == "track") YouTubeUris.playing(address, song?.id ?: track.id) else address
-                val key = if (song != null) YouTubeUris.songDownloadKey(track.id, ceiling) else YouTubeUris.cacheKey(track.id, ceiling)
-                DownloadRequest.Builder(requestId, YouTubeUris.withCeiling(file, ceiling)).setCustomCacheKey(key)
-                    .setData(encodePins(listOf(track)).toByteArray()).build()
-            }
-            // A user can cancel a collection while it is being prepared.
-            if (records.values.any { record -> record.tracks.any { it.id == track.id } }) {
-                current.addDownload(request)
-                // Wait for the persistent index before selecting the next missing track.
-                withTimeout(5_000) { while (current.downloadIndex.getDownload(requestId) == null) delay(50) }
-            }
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) {
-            if (NetworkMonitor.online.value) {
+        val retryDelaysMs = longArrayOf(2_000L, 5_000L)
+        for (attempt in 0..retryDelaysMs.size) {
+            try {
+                withContext(Dispatchers.IO) { AudioIndex.get(context).describe(track, played = false) }
+                // YouTube Music tracks and Spotify tracks are both kept as their YouTube Music file, at
+                // the download quality of the connection it is fetched on. A capped file has a key of
+                // its own, which playback reads back from the request. At Lossless, an add-on that
+                // allows downloads and holds the recording supplies the file instead.
+                val settings = `in`.melo.data.preferences.SettingsStore.get(context).settings.value
+                val quality = `in`.melo.data.AudioQuality.currentDownload(context, settings)
+                // The listener's pick is kept as it is; one that cannot be leaves the usual copy.
+                val pick = SourcePicks.of(track.id)?.takeIf { refusedPicks[track.id] != it }
+                val picked = pick?.let { pickedRequest(context, track, it, requestId, quality.ceiling) }
+                if (pick != null && picked == null) {
+                    refusedPicks[track.id] = pick
+                    // The file it has already stands.
+                    if (replacement) { setReplacing(mutableReplacing.value - track.id); return }
+                }
+                val address = YouTubeUris.of(track)
+                // A video is kept as its song, under the video's own id so the library still finds it.
+                val song = if (picked != null) null else SongFirst.find(address, SongFirst.PATIENT_MS)
+                val addonFile = if (picked != null) null else addonFileFor(context, track, song, quality == `in`.melo.data.AudioQuality.LOSSLESS)
+                val request = picked ?: if (addonFile != null) {
+                    DownloadRequest.Builder(requestId, android.net.Uri.parse(addonFile.stream.url))
+                        .setCustomCacheKey(addonFileKey(addonFile.addonId, track.id))
+                        .setData(encodePins(listOf(track)).toByteArray()).build()
+                } else {
+                    val ceiling = quality.ceiling
+                    checkNotNull(address)
+                    val file = if (address.authority == "track") YouTubeUris.playing(address, song?.id ?: track.id) else address
+                    val key = if (song != null) YouTubeUris.songDownloadKey(track.id, ceiling) else YouTubeUris.cacheKey(track.id, ceiling)
+                    DownloadRequest.Builder(requestId, YouTubeUris.withCeiling(file, ceiling)).setCustomCacheKey(key)
+                        .setData(encodePins(listOf(track)).toByteArray()).build()
+                }
+                // A user can cancel a collection while it is being prepared.
+                if (records.values.any { record -> record.tracks.any { it.id == track.id } }) {
+                    current.addDownload(request)
+                    // Wait for the persistent index before selecting the next missing track.
+                    withTimeout(5_000) { while (current.downloadIndex.getDownload(requestId) == null) delay(50) }
+                }
+                return
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (!NetworkMonitor.online.value) return
+                if (attempt < retryDelaysMs.size) {
+                    delay(retryDelaysMs[attempt])
+                    continue
+                }
                 if (replacement) { setReplacing(mutableReplacing.value - track.id); replacementFailed(track.id, null) }
                 else { failed.add(track.id); failures.remove(track.id)?.invoke() }
             }

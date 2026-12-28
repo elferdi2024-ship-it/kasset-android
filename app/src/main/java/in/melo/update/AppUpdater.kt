@@ -100,10 +100,6 @@ internal class AppUpdater private constructor(context: Context) {
 
     private suspend fun showNotesAfterUpgrade() {
         val installedVersion = BuildConfig.VERSION_NAME
-        if (preferences.getString(KEY_PENDING_COMMUNITY_INVITE, null) == installedVersion) {
-            mutable.value = UpdateState.CommunityInvite
-            return
-        }
         val previous = preferences.getString("seen_version", null)
         if (previous == null) {
             preferences.edit().putString("seen_version", installedVersion).apply()
@@ -116,9 +112,8 @@ internal class AppUpdater private constructor(context: Context) {
         } else {
             preferences.edit()
                 .putString("seen_version", installedVersion)
-                .putString(KEY_PENDING_COMMUNITY_INVITE, installedVersion)
+                .remove(KEY_PENDING_COMMUNITY_INVITE)
                 .apply()
-            mutable.value = UpdateState.CommunityInvite
         }
     }
 
@@ -242,10 +237,8 @@ internal class AppUpdater private constructor(context: Context) {
             is UpdateState.Notes -> {
                 preferences.edit()
                     .putString("seen_version", BuildConfig.VERSION_NAME)
-                    .putString(KEY_PENDING_COMMUNITY_INVITE, BuildConfig.VERSION_NAME)
+                    .remove(KEY_PENDING_COMMUNITY_INVITE)
                     .apply()
-                mutable.value = UpdateState.CommunityInvite
-                return
             }
             UpdateState.CommunityInvite -> {
                 preferences.edit().remove(KEY_PENDING_COMMUNITY_INVITE).apply()
